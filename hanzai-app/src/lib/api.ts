@@ -21,16 +21,16 @@ const SYSTEM_SINGLE_ORACION = `Genera 1 oración en chino mandarín. Responde SO
         "posicion": 0,
         "valor_original": "texto",
         "alternativas": [
-          {"valor": "opción 1", "representacion": "etiqueta 1"},
-          {"valor": "opción 2", "representacion": "etiqueta 2"},
-          {"valor": "opción 3", "representacion": "etiqueta 3"}
+          {"valor": "opción 1", "representacion": "etiqueta 1", "pinyin": "pinyin de opción 1", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
+          {"valor": "opción 2", "representacion": "etiqueta 2", "pinyin": "pinyin de opción 2", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
+          {"valor": "opción 3", "representacion": "etiqueta 3", "pinyin": "pinyin de opción 3", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"}
         ]
       }
     ]
   }
 ]}
 
-REQUISITOS: 1 oración. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos en cada segmento.`;
+REQUISITOS: 1 oración. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos en cada segmento. CADA alternativa debe incluir "pinyin" (solo de esa palabra), "significado" (en español de esa palabra) y "traduccion" (frase completa traducida con esa alternativa).`;
 
 export function buildRequestBodyBases(query: string, model: string) {
   const userPrompt = `Da una explicación breve sobre: "${query}".`;
@@ -87,16 +87,16 @@ const SYSTEM_MORE_ORACIONES = `Genera oraciones en chino mandarín. Responde SOL
         "posicion": 0,
         "valor_original": "texto",
         "alternativas": [
-          {"valor": "opción 1", "representacion": "etiqueta 1"},
-          {"valor": "opción 2", "representacion": "etiqueta 2"},
-          {"valor": "opción 3", "representacion": "etiqueta 3"}
+          {"valor": "opción 1", "representacion": "etiqueta 1", "pinyin": "pinyin de opción 1", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
+          {"valor": "opción 2", "representacion": "etiqueta 2", "pinyin": "pinyin de opción 2", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
+          {"valor": "opción 3", "representacion": "etiqueta 3", "pinyin": "pinyin de opción 3", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"}
         ]
       }
     ]
   }
 ]}
 
-REQUISITOS: @COUNT@ oraciones NUEVAS. NO repetir existentes. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos.`;
+REQUISITOS: @COUNT@ oraciones NUEVAS. NO repetir existentes. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos. CADA alternativa debe incluir "pinyin" (solo de esa palabra), "significado" (en español de esa palabra) y "traduccion" (frase completa traducida con esa alternativa).`;
 
 export function buildRequestBodyMoreOraciones(
   query: string,

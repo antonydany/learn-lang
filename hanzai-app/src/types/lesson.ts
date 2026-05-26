@@ -3,6 +3,9 @@ import { z } from 'zod';
 export const AlternativaSchema = z.object({
   valor: z.string(),
   representacion: z.string(),
+  pinyin: z.string().optional(),
+  significado: z.string().optional(),
+  traduccion: z.string().optional(),
 });
 
 export const ElementoVariableSchema = z.object({

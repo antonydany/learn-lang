@@ -1,19 +1,86 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/lib/cn';
 import { VariableChip } from './VariableChip';
 import { DesgloseLine } from './DesgloseLine';
-import type { Oracion } from '@/types/lesson';
+import type { Oracion, Alternativa } from '@/types/lesson';
 
 interface SentenceCardProps {
   oracion: Oracion;
   index: number;
 }
 
+function getOriginalWordPinyin(oracion: Oracion, valorOriginal: string): string | null {
+  const seg = oracion.desglose.find((s) => s.segmento === valorOriginal);
+  return seg?.pinyin ?? null;
+}
+
+function replacePinyin(sentencePinyin: string, originalPinyin: string, newPinyin: string): string {
+  return sentencePinyin.replace(originalPinyin, newPinyin);
+}
+
+function buildActiveDesglose(
+  oracion: Oracion,
+  selectedVars: Record<number, Alternativa>,
+): Oracion['desglose'] {
+  return oracion.desglose.map((seg) => {
+    for (const ev of oracion.elementos_variables) {
+      if (seg.segmento === ev.valor_original) {
+        const sel = selectedVars[ev.posicion];
+        if (sel && sel.valor !== ev.valor_original) {
+          return {
+            segmento: sel.valor,
+            pinyin: sel.pinyin ?? seg.pinyin,
+            significado: sel.significado ?? seg.significado,
+          };
+        }
+      }
+    }
+    return seg;
+  });
+}
+
 export function SentenceCard({ oracion, index }: SentenceCardProps) {
   const [expanded, setExpanded] = useState(false);
-  const [selectedVars, setSelectedVars] = useState<Record<number, string>>({});
+  const [selectedVars, setSelectedVars] = useState<Record<number, Alternativa>>({});
+
+  const activePinyin = useMemo(() => {
+    let pinyin = oracion.pinyin;
+    for (const ev of oracion.elementos_variables) {
+      const sel = selectedVars[ev.posicion];
+      if (sel && sel.valor !== ev.valor_original && sel.pinyin) {
+        const origPinyin = getOriginalWordPinyin(oracion, ev.valor_original);
+        if (origPinyin) {
+          pinyin = replacePinyin(pinyin, origPinyin, sel.pinyin);
+        }
+      }
+    }
+    return pinyin;
+  }, [oracion, selectedVars]);
+
+  const hasPinyinOverride = useMemo(
+    () => Object.values(selectedVars).some((s) => s?.pinyin && s.valor),
+    [selectedVars],
+  );
+
+  const activeTraduccion = useMemo(() => {
+    let hasOverride = false;
+    let result = oracion.traduccion ?? '';
+    for (const ev of oracion.elementos_variables) {
+      const sel = selectedVars[ev.posicion];
+      if (sel && sel.valor !== ev.valor_original && sel.traduccion) {
+        result = sel.traduccion;
+        hasOverride = true;
+      }
+    }
+    return hasOverride ? result : oracion.traduccion;
+  }, [oracion, selectedVars]);
+
+  const activeDesglose = useMemo(
+    () => buildActiveDesglose(oracion, selectedVars),
+    [oracion, selectedVars],
+  );
 
   const renderFrase = useCallback(() => {
     if (!oracion.elementos_variables?.length) {
@@ -39,7 +106,7 @@ export function SentenceCard({ oracion, index }: SentenceCardProps) {
           key={`var-${vi}`}
           valorOriginal={el.valor_original}
           alternativas={el.alternativas}
-          onSelect={(alt) => setSelectedVars((prev) => ({ ...prev, [el.posicion]: alt.valor }))}
+          onSelect={(alt) => setSelectedVars((prev) => ({ ...prev, [el.posicion]: alt }))}
         />
       );
 
@@ -53,6 +120,8 @@ export function SentenceCard({ oracion, index }: SentenceCardProps) {
 
     return parts;
   }, [oracion, selectedVars]);
+
+  const displayPinyin = hasPinyinOverride ? activePinyin : oracion.pinyin;
 
   return (
     <div className={cn(
@@ -75,14 +144,14 @@ export function SentenceCard({ oracion, index }: SentenceCardProps) {
 
       <div className="px-4 pb-3">
         <p className="text-[var(--text-sm)] text-[var(--color-gold)] font-medium tracking-wide">
-          {oracion.pinyin}
+          {displayPinyin}
         </p>
       </div>
 
-      {oracion.traduccion && (
+      {activeTraduccion && (
         <div className="px-4 pb-3">
           <p className="text-[var(--text-sm)] text-[var(--color-text-secondary)] leading-relaxed italic">
-            {oracion.traduccion}
+            {activeTraduccion}
           </p>
         </div>
       )}
@@ -119,7 +188,7 @@ export function SentenceCard({ oracion, index }: SentenceCardProps) {
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 space-y-4">
-              <DesgloseLine segments={oracion.desglose} />
+              <DesgloseLine segments={activeDesglose} />
 
               {oracion.justificacion && (
                 <div className="p-3 rounded-[var(--radius-lg)] bg-[var(--color-bg-subtle)]">
