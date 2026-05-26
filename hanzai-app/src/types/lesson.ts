@@ -20,6 +20,7 @@ export const DesgloseSegmentoSchema = z.object({
 export const OracionSchema = z.object({
   frase: z.string(),
   pinyin: z.string(),
+  traduccion: z.string().optional(),
   desglose: z.array(DesgloseSegmentoSchema),
   justificacion: z.string(),
   elementos_variables: z.array(ElementoVariableSchema).default([]),

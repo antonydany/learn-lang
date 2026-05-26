@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { LessonData } from '@/types/lesson';
+import type { LessonData, Oracion } from '@/types/lesson';
 
 export type Screen = 'welcome' | 'settings' | 'home' | 'learning' | 'history';
 export type PreviousScreen = 'home' | 'history';
@@ -22,6 +22,7 @@ interface AppState {
   previousScreen: PreviousScreen;
   currentQuery: string;
   lessonCache: Record<string, LessonData>;
+  extraOraciones: Record<string, Oracion[]>;
 
   setLanguage: (lang: string) => void;
   setApiConfig: (apiKey: string, model: string) => void;
@@ -31,6 +32,7 @@ interface AppState {
   clearCache: () => void;
   cacheLesson: (query: string, data: LessonData) => void;
   getCachedLesson: (query: string) => LessonData | null;
+  addExtraOraciones: (query: string, oraciones: Oracion[]) => void;
   navigate: (screen: Screen) => void;
   startLearning: (query: string) => void;
   openSettings: () => void;
@@ -47,6 +49,7 @@ export const useAppStore = create<AppState>()(
       previousScreen: 'home',
       currentQuery: '',
       lessonCache: {},
+      extraOraciones: {},
 
       setLanguage: (lang) => set({ language: lang }),
       setApiConfig: (apiKey, model) => set({ apiKey, model }),
@@ -63,9 +66,23 @@ export const useAppStore = create<AppState>()(
           history: [item, ...s.history.filter((h) => h.query !== query)].slice(0, 50),
         }));
       },
-      removeFromHistory: (id) => set((s) => ({
-        history: s.history.filter((item) => item.id !== id)
-      })),
+      removeFromHistory: (id) => set((s) => {
+        const item = s.history.find((h) => h.id === id);
+        if (item) {
+          const cache = { ...s.lessonCache };
+          delete cache[item.query];
+          const extras = { ...s.extraOraciones };
+          delete extras[item.query];
+          return {
+            history: s.history.filter((h) => h.id !== id),
+            lessonCache: cache,
+            extraOraciones: extras,
+          };
+        }
+        return {
+          history: s.history.filter((h) => h.id !== id),
+        };
+      }),
       clearHistory: () => set({ history: [] }),
       clearCache: () => set({
         lessonCache: {},
@@ -88,6 +105,14 @@ export const useAppStore = create<AppState>()(
         });
       },
       getCachedLesson: (query) => get().lessonCache[query] ?? null,
+      addExtraOraciones: (query, oraciones) => {
+        set((s) => ({
+          extraOraciones: {
+            ...s.extraOraciones,
+            [query]: [...(s.extraOraciones[query] ?? []), ...oraciones],
+          },
+        }));
+      },
       navigate: (screen) => set({ currentScreen: screen }),
       startLearning: (query) => set({ currentQuery: query, currentScreen: 'learning' }),
       openSettings: () => set((s) => ({
@@ -103,6 +128,7 @@ export const useAppStore = create<AppState>()(
         model: state.model,
         history: state.history,
         lessonCache: state.lessonCache,
+        extraOraciones: state.extraOraciones,
         currentScreen: state.currentScreen,
         previousScreen: state.previousScreen,
         currentQuery: state.currentQuery,

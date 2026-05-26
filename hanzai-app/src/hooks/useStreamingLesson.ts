@@ -1,10 +1,31 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAppStore } from '@/store/appStore';
-import { buildRequestBodyBases, buildRequestBodyOraciones } from '@/lib/api';
+import { buildRequestBodyBases, buildRequestBodySingleOracion } from '@/lib/api';
 import { validateLesson } from '@/lib/parser';
+import { OracionSchema } from '@/types/lesson';
 import type { LessonData } from '@/types/lesson';
 
 type StreamStatus = 'idle' | 'streaming' | 'done' | 'error';
+
+const API_BASE = 'https://openrouter.ai/api/v1/chat/completions';
+
+function headers(apiKey: string) {
+  return {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`,
+    'HTTP-Referer': window.location.origin,
+    'X-Title': 'HanzaiAI',
+  };
+}
+
+function extractContent(json: Record<string, unknown>): string | null {
+  const content = (json as any)?.choices?.[0]?.message?.content;
+  return content && typeof content === 'string' ? content : null;
+}
+
+function stripCodeBlocks(text: string): string {
+  return text.replace(/^```(?:json)?\s*/gm, '').replace(/\s*```$/gm, '').trim();
+}
 
 export function useStreamingLesson(query: string) {
   const [data, setData] = useState<Partial<LessonData>>({});
@@ -48,58 +69,73 @@ export function useStreamingLesson(query: string) {
 
     (async () => {
       try {
-        // Fetch bases
-        const basesRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        // Fetch bases (sin streaming)
+        setBasesStream('Generando explicación...');
+
+        const basesRes = await fetch(API_BASE, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`,
-            'HTTP-Referer': window.location.origin,
-            'X-Title': 'HanzaiAI',
-          },
+          headers: headers(apiKey),
           body: JSON.stringify(buildRequestBodyBases(query, model)),
           signal: controller.signal,
         });
 
-        if (!basesRes.ok || !basesRes.body) throw new Error('Error al obtener bases');
+        if (!basesRes.ok) throw new Error('Error al obtener la explicación');
 
-        let basesRaw = '';
-        await streamSSE(basesRes.body, (delta) => {
-          basesRaw += delta;
-          const content = extractStreamingContent(basesRaw);
-          if (content !== null) setBasesStream(content);
-        });
+        const basesJson = await basesRes.json();
+        let basesContent = extractContent(basesJson);
 
-        const basesJson = tryParseJSON(basesRaw);
-        if (!basesJson?.bases) throw new Error('No se pudo obtener la explicación');
+        if (!basesContent) throw new Error('No se pudo obtener la explicación');
 
-        setData((prev) => ({ ...prev, bases: basesJson.bases }));
+        basesContent = stripCodeBlocks(basesContent);
+        const basesParsed = JSON.parse(basesContent);
 
-        // Fetch oraciones
-        const oracRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`,
-            'HTTP-Referer': window.location.origin,
-            'X-Title': 'HanzaiAI',
-          },
-          body: JSON.stringify(buildRequestBodyOraciones(query, model)),
-          signal: controller.signal,
-        });
+        if (!basesParsed?.bases?.contenido) throw new Error('No se pudo obtener la explicación');
 
-        if (!oracRes.ok || !oracRes.body) throw new Error('Error al obtener oraciones');
+        setBasesStream(basesParsed.bases.contenido);
+        setData((prev) => ({ ...prev, bases: basesParsed.bases }));
 
-        let oracRaw = '';
-        await streamSSE(oracRes.body, (delta) => {
-          oracRaw += delta;
-          const parsed = tryParseJSON(oracRaw);
-          if (parsed?.oraciones) setData((prev) => ({ ...prev, oraciones: parsed.oraciones }));
-        });
+        // Fetch oraciones — 1 petición individual por oración
+        const oraciones: LessonData['oraciones'] = [];
+        const TOTAL = 5;
 
-        const final = tryParseJSON(oracRaw);
-        if (final?.oraciones) {
-          const full: Partial<LessonData> = { bases: basesJson?.bases, oraciones: final.oraciones };
+        for (let i = 0; i < TOTAL; i++) {
+          const existing = oraciones.map((o) => o.frase);
+          const body = buildRequestBodySingleOracion(query, model, existing);
+
+          const res = await fetch(API_BASE, {
+            method: 'POST',
+            headers: headers(apiKey),
+            body: JSON.stringify(body),
+            signal: controller.signal,
+          });
+
+          if (!res.ok) throw new Error(`Error al obtener oración ${i + 1}`);
+
+          const json = await res.json();
+          const content = extractContent(json);
+          if (!content) continue;
+
+          const cleaned = stripCodeBlocks(content);
+
+          let parsed: Record<string, unknown>;
+          try {
+            parsed = JSON.parse(cleaned);
+          } catch {
+            continue;
+          }
+
+          const item = (parsed as any)?.oraciones?.[0];
+          if (!item) continue;
+
+          const result = OracionSchema.safeParse(item);
+          if (result.success) {
+            oraciones.push(result.data);
+            setData((prev) => ({ ...prev, oraciones: [...oraciones] }));
+          }
+        }
+
+        if (oraciones.length > 0) {
+          const full: Partial<LessonData> = { bases: basesParsed.bases, oraciones };
           const validated = validateLesson(full);
           if (validated.ok) cacheLesson(query, validated.data);
         }
@@ -116,105 +152,4 @@ export function useStreamingLesson(query: string) {
   }, [query, apiKey, model, cacheLesson, getCachedLesson]);
 
   return { data, status, error, basesStream };
-}
-
-async function streamSSE(
-  body: ReadableStream<Uint8Array>,
-  onDelta: (text: string) => void,
-) {
-  const reader = body.getReader();
-  const decoder = new TextDecoder();
-  let rawBuffer = '';
-
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-
-    rawBuffer += decoder.decode(value, { stream: true });
-    const lines = rawBuffer.split('\n');
-    rawBuffer = lines.pop() ?? '';
-
-    for (const line of lines) {
-      const trimmed = line.trim();
-      if (!trimmed.startsWith('data: ')) continue;
-      const payload = trimmed.slice(6);
-      if (payload === '[DONE]') continue;
-      try {
-        const json = JSON.parse(payload);
-        const delta = json.choices?.[0]?.delta?.content ?? '';
-        if (delta) onDelta(delta);
-      } catch {}
-    }
-  }
-}
-
-function extractStreamingContent(buffer: string): string | null {
-  const keyIdx = buffer.indexOf('"contenido":"');
-  if (keyIdx === -1) return null;
-
-  const start = keyIdx + '"contenido":"'.length;
-  let content = '';
-  let escaped = false;
-
-  for (let i = start; i < buffer.length; i++) {
-    const char = buffer[i];
-    if (escaped) {
-      content += char;
-      escaped = false;
-    } else if (char === '\\') {
-      content += char;
-      escaped = true;
-    } else if (char === '"') {
-      break;
-    } else {
-      content += char;
-    }
-  }
-
-  return content;
-}
-
-function tryParseJSON(text: string): Partial<LessonData> | null {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return parsePartialJSON(text);
-  }
-}
-
-function parsePartialJSON(buffer: string): Partial<LessonData> | null {
-  const result: Partial<LessonData> = {};
-
-  const basesMatch = buffer.match(/"bases"\s*:\s*\{[^}]*"contenido"\s*:\s*"((?:[^"\\]|\\.)*)"/);
-  if (basesMatch) {
-    try {
-      result.bases = { contenido: JSON.parse(`"${basesMatch[1]}"`) };
-    } catch {}
-  }
-
-  const oracionesMatch = buffer.match(/"oraciones"\s*:\s*\[([\s\S]*)/);
-  if (oracionesMatch) {
-    const oracionesStr = oracionesMatch[1];
-    const oraciones: LessonData['oraciones'] = [];
-    let depth = 0;
-    let start = -1;
-    for (let i = 0; i < oracionesStr.length; i++) {
-      if (oracionesStr[i] === '{') {
-        if (depth === 0) start = i;
-        depth++;
-      } else if (oracionesStr[i] === '}') {
-        depth--;
-        if (depth === 0 && start !== -1) {
-          try {
-            const obj = JSON.parse(oracionesStr.slice(start, i + 1));
-            oraciones.push(obj);
-          } catch {}
-          start = -1;
-        }
-      }
-    }
-    if (oraciones.length > 0) result.oraciones = oraciones;
-  }
-
-  return Object.keys(result).length > 0 ? result : null;
 }

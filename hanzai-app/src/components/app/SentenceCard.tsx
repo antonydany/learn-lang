@@ -79,6 +79,14 @@ export function SentenceCard({ oracion, index }: SentenceCardProps) {
         </p>
       </div>
 
+      {oracion.traduccion && (
+        <div className="px-4 pb-3">
+          <p className="text-[var(--text-sm)] text-[var(--color-text-secondary)] leading-relaxed italic">
+            {oracion.traduccion}
+          </p>
+        </div>
+      )}
+
       <button
         type="button"
         onClick={() => setExpanded((v) => !v)}
