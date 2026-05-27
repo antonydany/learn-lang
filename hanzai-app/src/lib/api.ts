@@ -1,39 +1,45 @@
-const SYSTEM_BASES = `Eres un asistente de aprendizaje de chino mandarín. Genera una explicación breve en formato JSON.
+const SYSTEM_BASES = `Eres un asistente de chino mandarín. Genera una explicación breve con caracteres chinos reales. Solo JSON.
 
-Estructura:
-{"bases":{"contenido":"explicación con caracteres, pinyin y cuándo usar"}}
+{"bases":{"contenido":"texto con hanzi, pinyin y ejemplos en chino, explicado en español el por qué se escribe así el chino en este tema."}}
 
-Incluye ejemplos relevantes. Responde SOLO con el JSON.`;
+Incluye ejemplos en chino con su pinyin. Respuesta solo el JSON.`;
 
-const SYSTEM_SINGLE_ORACION = `Genera 1 oración en chino mandarín. Responde SOLO con JSON.
+const SYSTEM_ORACIONES = `Eres un asistente de chino mandarín. Genera @COUNT@ oraciones en caracteres chinos reales. Solo JSON, sin markdown ni texto adicional.
 
-{"oraciones":[
-  {
-    "frase": "chino simplificado",
-    "pinyin": "con tonos",
-    "traduccion": "al español completo",
-    "desglose": [
-      {"segmento": "hanzi", "pinyin": "tonos", "significado": "función gramatical"}
-    ],
-    "justificacion": "regla gramatical",
-    "elementos_variables": [
-      {
-        "posicion": 0,
-        "valor_original": "texto",
-        "alternativas": [
-          {"valor": "opción 1", "representacion": "etiqueta 1", "pinyin": "pinyin de opción 1", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
-          {"valor": "opción 2", "representacion": "etiqueta 2", "pinyin": "pinyin de opción 2", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
-          {"valor": "opción 3", "representacion": "etiqueta 3", "pinyin": "pinyin de opción 3", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"}
-        ]
-      }
-    ]
-  }
-]}
+Ejemplo de 1 oración correcta (sobre comida):
+{"oraciones":[{
+  "frase":"我喜欢吃苹果",
+  "pinyin":"wǒ xǐhuān chī píngguǒ",
+  "traduccion":"Me gusta comer manzanas",
+  "desglose":[
+    {"segmento":"我","pinyin":"wǒ","significado":"yo"},
+    {"segmento":"喜欢","pinyin":"xǐhuān","significado":"gustar"},
+    {"segmento":"吃","pinyin":"chī","significado":"comer"},
+    {"segmento":"苹果","pinyin":"píngguǒ","significado":"manzana"}
+  ],
+  "justificacion":"En chino el orden más común es Sujeto + Verbo + Objeto (SVO). 我 (yo) es el sujeto. 喜欢 (gustar) funciona como verbo principal y suele ir seguido de otro verbo para indicar algo que te gusta hacer. 吃 (comer) especifica la acción, y 苹果 (manzana) es el objeto de esa acción. Literalmente la estructura es: 'Yo + gustar + comer + manzanas', equivalente a 'Me gusta comer manzanas'.",
+  "elementos_variables":[
+    {"posicion":0,"valor_original":"我","alternativas":[
+      {"valor":"他","representacion":"él","pinyin":"tā","significado":"él","traduccion":"A él le gusta comer manzanas"},
+      {"valor":"她","representacion":"ella","pinyin":"tā","significado":"ella","traduccion":"A ella le gusta comer manzanas"},
+      {"valor":"您","representacion":"usted","pinyin":"nín","significado":"usted","traduccion":"A usted le gusta comer manzanas"}
+    ]},
+    {"posicion":3,"valor_original":"苹果","alternativas":[
+      {"valor":"香蕉","representacion":"plátano","pinyin":"xiāngjiāo","significado":"plátano","traduccion":"Me gusta comer plátanos"},
+      {"valor":"面包","representacion":"pan","pinyin":"miànbāo","significado":"pan","traduccion":"Me gusta comer pan"},
+      {"valor":"米饭","representacion":"arroz","pinyin":"mǐfàn","significado":"arroz","traduccion":"Me gusta comer arroz"}
+    ]}
+  ]
+}]}
 
-REQUISITOS: 1 oración. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos en cada segmento. CADA alternativa debe incluir "pinyin" (solo de esa palabra), "significado" (en español de esa palabra) y "traduccion" (frase completa traducida con esa alternativa).`;
+REQUISITOS ESTRICTOS:
+- @COUNT@ oraciones NUEVAS sobre el tema indicado. NO repetir existentes
+- TODOS los campos "frase" y "segmento" deben ser CARACTERES CHINOS REALES (nunca español, nunca pinyin)
+- 1+ elemento_variable por oración, exactamente 3 alternativas cada uno
+- alternativas: valor=chino, representacion=español, pinyin=con TONOS DIACRÍTICOS (wǒ, nín, tā, NO wo3, ni2, ta1), significado=español, traduccion=frase completa en español con esa alternativa`;
 
 export function buildRequestBodyBases(query: string, model: string) {
-  const userPrompt = `Da una explicación breve sobre: "${query}".`;
+  const userPrompt = `Explica: "${query}".`;
   return {
     model,
     messages: [
@@ -43,73 +49,22 @@ export function buildRequestBodyBases(query: string, model: string) {
     stream: false,
     include_reasoning: false,
     temperature: 0.3,
-    max_tokens: 2000,
+    max_tokens: 1500,
   };
 }
 
-export function buildRequestBodySingleOracion(
-  query: string,
-  model: string,
-  existingFrases: string[],
-) {
-  const existingText = existingFrases.length > 0
-    ? `\nYA EXISTEN (NO REPITAS):\n${existingFrases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
-    : '';
-
-  const userPrompt = `Tema: "${query}". Genera 1 oración NUEVA.${existingText}`;
-
-  return {
-    model,
-    messages: [
-      { role: 'system' as const, content: SYSTEM_SINGLE_ORACION },
-      { role: 'user' as const, content: userPrompt },
-    ],
-    stream: false,
-    include_reasoning: false,
-    temperature: 0.4,
-    max_tokens: 2000,
-  };
-}
-
-const SYSTEM_MORE_ORACIONES = `Genera oraciones en chino mandarín. Responde SOLO con JSON.
-
-{"oraciones":[
-  {
-    "frase": "chino simplificado",
-    "pinyin": "con tonos",
-    "traduccion": "al español completo",
-    "desglose": [
-      {"segmento": "hanzi", "pinyin": "tonos", "significado": "función gramatical"}
-    ],
-    "justificacion": "regla gramatical",
-    "elementos_variables": [
-      {
-        "posicion": 0,
-        "valor_original": "texto",
-        "alternativas": [
-          {"valor": "opción 1", "representacion": "etiqueta 1", "pinyin": "pinyin de opción 1", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
-          {"valor": "opción 2", "representacion": "etiqueta 2", "pinyin": "pinyin de opción 2", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"},
-          {"valor": "opción 3", "representacion": "etiqueta 3", "pinyin": "pinyin de opción 3", "significado": "significado en español", "traduccion": "traducción completa de la frase con esta opción"}
-        ]
-      }
-    ]
-  }
-]}
-
-REQUISITOS: @COUNT@ oraciones NUEVAS. NO repetir existentes. Traducción completa. 1+ elemento variable con 3 alternativas. Pinyin con tonos. CADA alternativa debe incluir "pinyin" (solo de esa palabra), "significado" (en español de esa palabra) y "traduccion" (frase completa traducida con esa alternativa).`;
-
-export function buildRequestBodyMoreOraciones(
+export function buildRequestBodyOraciones(
   query: string,
   model: string,
   existingFrases: string[],
   count: number,
 ) {
   const existingText = existingFrases.length > 0
-    ? `\nYA EXISTEN (NO REPITAS):\n${existingFrases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
+    ? `\nYA EXISTEN:\n${existingFrases.map((f, i) => `${i + 1}. ${f}`).join('\n')}`
     : '';
 
-  const systemPrompt = SYSTEM_MORE_ORACIONES.replace('@COUNT@', String(count));
-  const userPrompt = `Tema: "${query}". Genera ${count} oraciones NUEVAS.${existingText}`;
+  const systemPrompt = SYSTEM_ORACIONES.replace('@COUNT@', String(count));
+  const userPrompt = `Tema: "${query}". Genera ${count} oraciones NUEVAS en chino.${existingText}`;
 
   return {
     model,
@@ -119,7 +74,7 @@ export function buildRequestBodyMoreOraciones(
     ],
     stream: false,
     include_reasoning: false,
-    temperature: 0.6,
+    temperature: 0.5,
     max_tokens: 8000,
   };
 }

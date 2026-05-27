@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useAppStore } from '@/store/appStore';
-import { buildRequestBodyBases, buildRequestBodySingleOracion } from '@/lib/api';
+import { buildRequestBodyBases, buildRequestBodyOraciones } from '@/lib/api';
 import { validateLesson } from '@/lib/parser';
 import { OracionSchema } from '@/types/lesson';
 import type { LessonData } from '@/types/lesson';
@@ -20,7 +20,8 @@ function headers(apiKey: string) {
 
 function extractContent(json: Record<string, unknown>): string | null {
   const content = (json as any)?.choices?.[0]?.message?.content;
-  return content && typeof content === 'string' ? content : null;
+  if (typeof content === 'string') return content || null;
+  return null;
 }
 
 function stripCodeBlocks(text: string): string {
@@ -94,45 +95,65 @@ export function useStreamingLesson(query: string) {
         setBasesStream(basesParsed.bases.contenido);
         setData((prev) => ({ ...prev, bases: basesParsed.bases }));
 
-        // Fetch oraciones — 1 petición individual por oración
+        // Fetch oraciones — 1 petición batch con 3 oraciones
         const oraciones: LessonData['oraciones'] = [];
-        const TOTAL = 5;
+        const body = buildRequestBodyOraciones(query, model, [], 3);
 
-        for (let i = 0; i < TOTAL; i++) {
-          const existing = oraciones.map((o) => o.frase);
-          const body = buildRequestBodySingleOracion(query, model, existing);
+        console.log('[HANZAI] Solicitando oraciones...', { query, model, totalChars: body.messages.reduce((a, m) => a + m.content.length, 0) });
 
-          const res = await fetch(API_BASE, {
-            method: 'POST',
-            headers: headers(apiKey),
-            body: JSON.stringify(body),
-            signal: controller.signal,
-          });
+        const res = await fetch(API_BASE, {
+          method: 'POST',
+          headers: headers(apiKey),
+          body: JSON.stringify(body),
+          signal: controller.signal,
+        });
 
-          if (!res.ok) throw new Error(`Error al obtener oración ${i + 1}`);
+        console.log('[HANZAI] Respuesta oraciones - status:', res.status, res.statusText);
 
-          const json = await res.json();
-          const content = extractContent(json);
-          if (!content) continue;
+        if (!res.ok) {
+          const errorText = await res.text().catch(() => '');
+          console.error('[HANZAI] Error HTTP:', errorText.slice(0, 500));
+          throw new Error('Error al obtener oraciones');
+        }
 
+        const json = await res.json();
+        const choice = json?.choices?.[0] ?? {};
+        const msg = choice.message ?? {};
+        console.log('[HANZAI] choices[0].finish_reason:', choice.finish_reason);
+        console.log('[HANZAI] msg raw dump:', JSON.stringify(msg).slice(0, 500));
+        if (msg.refusal) console.warn('[HANZAI] REFUSAL:', msg.refusal);
+
+        const content = extractContent(json);
+        console.log('[HANZAI] contenido extraído:', content ? `sí (${content.length} chars)` : 'NO');
+
+        if (content) {
           const cleaned = stripCodeBlocks(content);
+          console.log('[HANZAI] raw response (primeros 600):', cleaned.slice(0, 600));
 
-          let parsed: Record<string, unknown>;
+          let rawOraciones: unknown[] = [];
           try {
-            parsed = JSON.parse(cleaned);
-          } catch {
-            continue;
+            const parsed = JSON.parse(cleaned);
+            console.log('[HANZAI] parsed keys:', Object.keys(parsed));
+            const raw = (parsed as any)?.oraciones;
+            console.log('[HANZAI] oraciones encontradas:', Array.isArray(raw) ? raw.length : 'no es array');
+            if (Array.isArray(raw)) rawOraciones = raw;
+          } catch (e) {
+            console.error('[HANZAI] JSON parse ERROR:', (e as Error).message);
+            console.error('[HANZAI] cleaned (primeros 500):', cleaned.slice(0, 500));
           }
 
-          const item = (parsed as any)?.oraciones?.[0];
-          if (!item) continue;
-
-          const result = OracionSchema.safeParse(item);
-          if (result.success) {
-            oraciones.push(result.data);
-            setData((prev) => ({ ...prev, oraciones: [...oraciones] }));
+          for (const item of rawOraciones) {
+            const result = OracionSchema.safeParse(item);
+            if (result.success) {
+              oraciones.push(result.data);
+              setData((prev) => ({ ...prev, oraciones: [...oraciones] }));
+            } else {
+              console.warn('[HANZAI] oración inválida:', result.error.issues);
+            }
           }
         }
+
+        console.log('[HANZAI] oraciones válidas:', oraciones.length);
 
         if (oraciones.length > 0) {
           const full: Partial<LessonData> = { bases: basesParsed.bases, oraciones };
@@ -141,8 +162,13 @@ export function useStreamingLesson(query: string) {
         }
 
         setStatus('done');
+        console.log('[HANZAI] estado -> done');
       } catch (err) {
-        if ((err as Error).name === 'AbortError') return;
+        if ((err as Error).name === 'AbortError') {
+          console.log('[HANZAI] abortado');
+          return;
+        }
+        console.error('[HANZAI] error general:', (err as Error).message);
         setError((err as Error).message);
         setStatus('error');
       }

@@ -74,7 +74,7 @@ export default function App() {
       {currentScreen === 'home' && (
         <Header
           title="汉字 AI"
-          subtitle="Aprende chino con IA"
+          subtitle=""
           onSettings={openSettings}
         />
       )}

@@ -5,7 +5,7 @@ import { SentenceCard } from '@/components/app/SentenceCard';
 import { SentenceCardSkeleton } from '@/components/ui/Skeleton';
 import { Button } from '@/components/ui/Button';
 import { useStreamingLesson } from '@/hooks/useStreamingLesson';
-import { buildRequestBodyMoreOraciones } from '@/lib/api';
+import { buildRequestBodyOraciones } from '@/lib/api';
 import { OracionSchema } from '@/types/lesson';
 import { useAppStore } from '@/store/appStore';
 
@@ -48,7 +48,7 @@ export function LearningScreen({ query, onNewSearch }: LearningScreenProps) {
           'HTTP-Referer': window.location.origin,
           'X-Title': 'HanzaiAI',
         },
-        body: JSON.stringify(buildRequestBodyMoreOraciones(query, model, existingFrases, 5)),
+        body: JSON.stringify(buildRequestBodyOraciones(query, model, existingFrases, 5)),
       });
 
       if (!res.ok) throw new Error('Error al generar más oraciones');
