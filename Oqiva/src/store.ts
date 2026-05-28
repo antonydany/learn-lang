@@ -7,7 +7,7 @@ interface AppState {
   theme: 'light' | 'dark'
 }
 
-const STORAGE_KEY = 'linguaflow-state'
+const STORAGE_KEY = 'oqiva-state'
 
 function loadState(): AppState {
   try {

@@ -21,7 +21,7 @@ Incluye historial de búsqueda, selector de modelo LLM y tema oscuro/claro.
 
 ---
 
-## [LinguaFlow](./LinguaFlow)
+## [Oqiva](./Oqiva)
 
 **Estudio profundo de frases mediante descomposición atómica.**
 

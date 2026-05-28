@@ -1,4 +1,4 @@
-# 🌏 LinguaFlow — Design System & Component Library
+# 🌏 Oqiva — Design System & Component Library
 ### Web App para Aprendizaje de Idiomas via JSON Upload
 
 ---
@@ -188,9 +188,9 @@ La barra superior fija con logo, navegación central y acciones de usuario.
   <div class="navbar__inner">
 
     <!-- Logo -->
-    <a href="/" class="navbar__logo" aria-label="LinguaFlow — Inicio">
-      <span class="navbar__logo-mark" aria-hidden="true">語</span>
-      <span class="navbar__logo-text">LinguaFlow</span>
+    <a href="/" class="navbar__logo" aria-label="Oqiva — Inicio">
+      <span class="navbar__logo-mark" aria-hidden="true">启</span>
+      <span class="navbar__logo-text">Oqiva</span>
     </a>
 
     <!-- Nav links (desktop) -->
@@ -567,7 +567,7 @@ Pantalla de bienvenida mostrada cuando no hay ningún JSON cargado.
   <div class="hero__bg-art" aria-hidden="true">
     <!-- SVG decorativo: caracteres flotando -->
     <svg class="hero__bg-svg" viewBox="0 0 800 500" ...>
-      <text x="60"  y="180" class="hero__bg-char" opacity="0.06">語</text>
+      <text x="60"  y="180" class="hero__bg-char" opacity="0.06">启</text>
       <text x="300" y="120" class="hero__bg-char" opacity="0.04">学</text>
       <text x="550" y="300" class="hero__bg-char" opacity="0.07">文</text>
       <text x="150" y="400" class="hero__bg-char" opacity="0.05">愛</text>
@@ -3912,7 +3912,7 @@ function showToast(message, type = 'info', duration = 4000) {
 
     <!-- Brand -->
     <div class="footer__brand">
-      <span class="footer__logo" aria-hidden="true">語</span>
+      <span class="footer__logo" aria-hidden="true">启</span>
       <p class="footer__tagline">
         Aprendizaje profundo, un carácter a la vez.
       </p>
@@ -3948,7 +3948,7 @@ function showToast(message, type = 'info', duration = 4000) {
   </div>
 
   <div class="footer__bottom">
-    <p class="footer__copy">&copy; 2025 LinguaFlow. MIT License.</p>
+    <p class="footer__copy">&copy; 2025 Oqiva. MIT License.</p>
     <div class="footer__socials">
       <a href="#" class="footer__social-link" aria-label="GitHub">
         <svg class="icon" ...></svg>
@@ -4090,7 +4090,7 @@ function showToast(message, type = 'info', duration = 4000) {
 ## 📁 Estructura de Archivos
 
 ```
-linguaflow/
+oqiva/
 ├── index.html
 ├── assets/
 │   ├── css/
@@ -4118,4 +4118,4 @@ linguaflow/
 
 ---
 
-*LinguaFlow Design System
+*Oqiva Design System

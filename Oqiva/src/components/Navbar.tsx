@@ -26,9 +26,9 @@ export function Navbar({ onToggleSidebar }: NavbarProps) {
   return (
     <nav className="navbar" id="main-nav" ref={navbarRef} role="navigation" aria-label="Navegación principal">
       <div className="navbar__inner">
-        <Link to="/" className="navbar__logo" aria-label="LinguaFlow — Inicio">
-          <span className="navbar__logo-mark" aria-hidden="true">語</span>
-          <span className="navbar__logo-text">LinguaFlow</span>
+        <Link to="/" className="navbar__logo" aria-label="Oqiva — Inicio">
+          <span className="navbar__logo-mark" aria-hidden="true">启</span>
+          <span className="navbar__logo-text">Oqiva</span>
         </Link>
 
         <ul className="navbar__links" role="list">

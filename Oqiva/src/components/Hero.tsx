@@ -7,7 +7,7 @@ export function Hero({ onUpload }: HeroProps) {
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero__bg-art" aria-hidden="true">
         <svg className="hero__bg-svg" viewBox="0 0 800 500" style={{ width: '100%', height: '100%', position: 'absolute' }}>
-          <text x="60" y="180" className="hero__bg-char" opacity="0.06">語</text>
+          <text x="60" y="180" className="hero__bg-char" opacity="0.06">启</text>
           <text x="300" y="120" className="hero__bg-char" opacity="0.04">学</text>
           <text x="550" y="300" className="hero__bg-char" opacity="0.07">文</text>
           <text x="150" y="400" className="hero__bg-char" opacity="0.05">愛</text>

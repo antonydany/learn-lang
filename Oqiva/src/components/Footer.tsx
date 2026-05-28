@@ -3,7 +3,7 @@ export function Footer() {
     <footer className="footer" id="main-footer" role="contentinfo">
       <div className="footer__inner">
         <div className="footer__brand">
-          <span className="footer__logo" aria-hidden="true">語</span>
+          <span className="footer__logo" aria-hidden="true">启</span>
           <p className="footer__tagline">Aprendizaje profundo, un carácter a la vez.</p>
         </div>
         <nav className="footer__nav" aria-label="Enlaces del pie de página">
@@ -29,7 +29,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="footer__bottom">
-        <p className="footer__copy">&copy; {new Date().getFullYear()} LinguaFlow. MIT License.</p>
+        <p className="footer__copy">&copy; {new Date().getFullYear()} Oqiva. MIT License.</p>
       </div>
     </footer>
   )
