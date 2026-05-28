@@ -1,0 +1,138 @@
+{
+  "id": "zh_mi_color_favorito_rojo",
+  "sourceLang": "zh",
+  "targetLang": "es",
+  "original": "我最喜欢的颜色是红色",
+  "translation": "Mi color favorito es el rojo",
+  "tokens": [
+    {
+      "char": "我",
+      "variants": [
+        { "type": "simplified", "value": "我" },
+        { "type": "traditional", "value": "我" }
+      ],
+      "readings": [
+        { "phonetic": "wǒ", "meaning": "yo" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Pronombre de primera persona. Originalmente representaba un arma de asta, pero con el tiempo pasó a significar 'yo'. Contiene el radical 戈 (lanza)."
+    },
+    {
+      "char": "最",
+      "variants": [
+        { "type": "simplified", "value": "最" },
+        { "type": "traditional", "value": "最" }
+      ],
+      "readings": [
+        { "phonetic": "zuì", "meaning": "el más, lo más" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Superlativo. La parte superior 曰 (decir) se relaciona con la idea de superación. Piensa en tomar el sol (日) y superarlo para formar 'el más'."
+    },
+    {
+      "char": "喜",
+      "variants": [
+        { "type": "simplified", "value": "喜" },
+        { "type": "traditional", "value": "喜" }
+      ],
+      "readings": [
+        { "phonetic": "xǐ", "meaning": "alegría, gustar (parte de 喜欢)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Se compone de 壴 (tambor) y 口 (boca). La alegría se expresa con música y banquetes. Aquí es el primer carácter de 喜欢 (gustar)."
+    },
+    {
+      "char": "欢",
+      "variants": [
+        { "type": "simplified", "value": "欢" },
+        { "type": "traditional", "value": "歡" }
+      ],
+      "readings": [
+        { "phonetic": "huān", "meaning": "alegría, gustar (parte de 喜欢)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Forma simplificada de 歡. La forma tradicional tiene 雚 (cigüeña) y 欠 (bostezar). La simplificada usa 又 (mano) y 欠. Junto con 喜 forma 喜欢 (gustar)."
+    },
+    {
+      "char": "的",
+      "variants": [
+        { "type": "simplified", "value": "的" },
+        { "type": "traditional", "value": "的" }
+      ],
+      "readings": [
+        { "phonetic": "de", "meaning": "partícula posesiva (de)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Partícula que une un modificador con un sustantivo. Originalmente significaba 'brillante' (白 blanco + 勺 cuchara). Hoy es la marca de posesión más común."
+    },
+    {
+      "char": "颜",
+      "variants": [
+        { "type": "simplified", "value": "颜" },
+        { "type": "traditional", "value": "顏" }
+      ],
+      "readings": [
+        { "phonetic": "yán", "meaning": "color, rostro (parte de 颜色)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Combinación de 彦 (elegante) y 页 (cabeza). Originalmente 'frente, semblante', luego 'color'. Forma el sustantivo 颜色 junto con 色."
+    },
+    {
+      "char": "色",
+      "variants": [
+        { "type": "simplified", "value": "色" },
+        { "type": "traditional", "value": "色" }
+      ],
+      "readings": [
+        { "phonetic": "sè", "meaning": "color" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Pictograma de una persona arrodillada con un pigmento. Se usa en 颜色 (color) y también en 红色 (rojo)."
+    },
+    {
+      "char": "是",
+      "variants": [
+        { "type": "simplified", "value": "是" },
+        { "type": "traditional", "value": "是" }
+      ],
+      "readings": [
+        { "phonetic": "shì", "meaning": "ser, es" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Verbo ser. Compuesto por 日 (sol) y 正 (correcto, recto). Representa lo que es correcto y claro bajo el sol, por tanto la afirmación de existencia."
+    },
+    {
+      "char": "红",
+      "variants": [
+        { "type": "simplified", "value": "红" },
+        { "type": "traditional", "value": "紅" }
+      ],
+      "readings": [
+        { "phonetic": "hóng", "meaning": "rojo" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Color rojo. La parte izquierda 纟 (hilo, seda) indica el tinte, y 工 (trabajo) aporta el sonido. Piensa en el hilo de seda teñido de rojo."
+    },
+    {
+      "char": "色",
+      "variants": [
+        { "type": "simplified", "value": "色" },
+        { "type": "traditional", "value": "色" }
+      ],
+      "readings": [
+        { "phonetic": "sè", "meaning": "color (en 红色)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Mismo carácter que en 颜色. Aquí se une a 红 para formar 红色 (color rojo)."
+    }
+  ],
+  "words": [
+    { "indices": [0], "word": "我", "translation": "yo" },
+    { "indices": [1], "word": "最", "translation": "el/la más" },
+    { "indices": [2, 3], "word": "喜欢", "translation": "gustar, favorito" },
+    { "indices": [4], "word": "的", "translation": "de (partícula posesiva)" },
+    { "indices": [5, 6], "word": "颜色", "translation": "color" },
+    { "indices": [7], "word": "是", "translation": "es" },
+    { "indices": [8, 9], "word": "红色", "translation": "rojo" }
+  ]
+}

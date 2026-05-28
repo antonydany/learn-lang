@@ -1,0 +1,102 @@
+{
+"id": "en-es-like-using-web-app-001",
+"sourceLang": "en",
+"targetLang": "es",
+"original": "I like using this web app",
+"translation": "Me gusta usar esta aplicación web",
+"tokens": [
+{
+"char": "I",
+"variants": [
+{ "type": "standard", "value": "I" }
+],
+"readings": [
+{ "phonetic": "/aɪ/", "meaning": "yo" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Pronombre personal en primera persona singular. Siempre se escribe con mayúscula en inglés."
+},
+{
+"char": "like",
+"variants": [
+{ "type": "standard", "value": "like" }
+],
+"readings": [
+{ "phonetic": "/laɪk/", "meaning": "gustar" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Verbo común para expresar preferencia o agrado. En inglés, se usa como equivalente de 'gustar', aunque la estructura cambia respecto al español."
+},
+{
+"char": "using",
+"variants": [
+{ "type": "standard", "value": "using" }
+],
+"readings": [
+{ "phonetic": "/ˈjuː.zɪŋ/", "meaning": "usar" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Forma en gerundio del verbo 'use'. Después de 'like', es muy común usar un verbo con terminación -ing para hablar de actividades que disfrutas."
+},
+{
+"char": "this",
+"variants": [
+{ "type": "standard", "value": "this" }
+],
+"readings": [
+{ "phonetic": "/ðɪs/", "meaning": "esta" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Demostrativo que significa 'este/esta'. Se usa para señalar algo cercano o presente en el contexto."
+},
+{
+"char": "web",
+"variants": [
+{ "type": "standard", "value": "web" }
+],
+"readings": [
+{ "phonetic": "/wɛb/", "meaning": "web" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Palabra tomada del inglés tecnológico que hace referencia a internet o la red."
+},
+{
+"char": "app",
+"variants": [
+{ "type": "standard", "value": "app" }
+],
+"readings": [
+{ "phonetic": "/æp/", "meaning": "aplicación" }
+],
+"defaultReadingIndex": 0,
+"explanation": "Abreviatura de 'application'. Muy usada en inglés moderno para referirse a programas o aplicaciones digitales."
+}
+],
+"words": [
+{
+"indices": [0],
+"word": "I",
+"translation": "yo"
+},
+{
+"indices": [1],
+"word": "like",
+"translation": "gusta"
+},
+{
+"indices": [2],
+"word": "using",
+"translation": "usar"
+},
+{
+"indices": [3],
+"word": "this",
+"translation": "esta"
+},
+{
+"indices": [4, 5],
+"word": "web app",
+"translation": "aplicación web"
+}
+]
+}

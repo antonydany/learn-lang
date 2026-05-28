@@ -1,0 +1,60 @@
+{
+  "id": "frase_002",
+  "sourceLang": "en",
+  "targetLang": "es",
+  "original": "I love learning colours.",
+  "translation": "Me encanta aprender los colores.",
+  "tokens": [
+    {
+      "char": "I",
+      "variants": [
+        { "type": "standard", "value": "I" }
+      ],
+      "readings": [
+        { "phonetic": "/aɪ/", "meaning": "yo" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Pronombre personal de primera persona. Proviene del inglés antiguo 'ic', relacionado con el alemán 'ich'."
+    },
+    {
+      "char": "love",
+      "variants": [
+        { "type": "standard", "value": "love" }
+      ],
+      "readings": [
+        { "phonetic": "/lʌv/", "meaning": "amar, encantar" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Verbo que expresa un fuerte afecto o gusto. Del inglés antiguo 'lufu', de origen germánico."
+    },
+    {
+      "char": "learning",
+      "variants": [
+        { "type": "standard", "value": "learning" }
+      ],
+      "readings": [
+        { "phonetic": "/ˈlɜːnɪŋ/", "meaning": "aprendiendo (gerundio)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Gerundio del verbo 'learn' (aprender). La terminación '-ing' indica una acción en progreso. 'Learn' viene del inglés antiguo 'leornian'."
+    },
+    {
+      "char": "colours",
+      "variants": [
+        { "type": "uk", "value": "colours" },
+        { "type": "us", "value": "colors" }
+      ],
+      "readings": [
+        { "phonetic": "/ˈkʌləz/", "meaning": "colores" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Plural de 'colour'. Proviene del latín 'color'. La variante estadounidense eliminó la 'u' por simplificación ortográfica."
+    }
+  ],
+  "words": [
+    { "indices": [0], "word": "I", "translation": "yo" },
+    { "indices": [1], "word": "love", "translation": "amar/encantar" },
+    { "indices": [2], "word": "learning", "translation": "aprendiendo" },
+    { "indices": [3], "word": "colours", "translation": "colores" }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "frase_001",
+  "sourceLang": "zh",
+  "targetLang": "es",
+  "original": "我爱学中文",
+  "translation": "Me encanta estudiar chino",
+  "tokens": [
+    {
+      "char": "我",
+      "variants": [
+        { "type": "simplified", "value": "我" },
+        { "type": "traditional", "value": "我" }
+      ],
+      "readings": [
+        { "pinyin": "wǒ", "meaning": "yo, me" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Pictograma de una mano sosteniendo un arma; con el tiempo pasó a representar el 'yo'."
+    },
+    {
+      "char": "爱",
+      "variants": [
+        { "type": "simplified", "value": "爱" },
+        { "type": "traditional", "value": "愛" }
+      ],
+      "readings": [
+        { "pinyin": "ài", "meaning": "amar, amor" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "La forma simplificada eliminó el componente 心 (corazón) del tradicional 愛, pero conserva el sentido de 'sentimiento'."
+    },
+    {
+      "char": "学",
+      "variants": [
+        { "type": "simplified", "value": "学" },
+        { "type": "traditional", "value": "學" }
+      ],
+      "readings": [
+        { "pinyin": "xué", "meaning": "estudiar, aprender" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Muestra unas manos sosteniendo un libro sobre un niño; simboliza el aprendizaje."
+    },
+    {
+      "char": "中",
+      "variants": [
+        { "type": "simplified", "value": "中" },
+        { "type": "traditional", "value": "中" }
+      ],
+      "readings": [
+        { "pinyin": "zhōng", "meaning": "centro, medio; China (abrev.)" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Representa una línea que atraviesa un cuadrado por el centro; denota 'centro'."
+    },
+    {
+      "char": "文",
+      "variants": [
+        { "type": "simplified", "value": "文" },
+        { "type": "traditional", "value": "文" }
+      ],
+      "readings": [
+        { "pinyin": "wén", "meaning": "lengua, escritura, cultura" }
+      ],
+      "defaultReadingIndex": 0,
+      "explanation": "Originalmente un pictograma de un hombre con tatuajes en el pecho, pasó a significar 'escritura' y 'cultura'."
+    }
+  ],
+  "words": [
+    { "indices": [0], "word": "我", "translation": "yo" },
+    { "indices": [1], "word": "爱", "translation": "amar/encantar" },
+    { "indices": [2], "word": "学", "translation": "estudiar" },
+    { "indices": [3, 4], "word": "中文", "translation": "idioma chino" }
+  ]
+} 
